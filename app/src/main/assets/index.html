@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width,
+        initial-scale=1.0,
+        maximum-scale=1.0,
+        minimum-scale=1.0,
+        user-scalable=no,
+        viewport-fit=cover">
+
+    <title>ETS2 Steering Controller</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        img {
+            -webkit-user-drag: none;
+            user-drag: none;
+        }
+
+        body.overlay-mode {
+            background: transparent !important;
+        }
+
+        body.overlay-mode #homeScreen {
+            display: none !important;
+        }
+
+        body.overlay-mode #controller {
+            display: block;
+        }
+
+        body.overlay-mode #hud-toolbar {
+            display: flex !important;
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            right: auto;
+            flex-direction: row-reverse;
+            z-index: 10000;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+
+<body class="home-screen">
+
+<!-- BERANDA -->
+
+<div id="homeScreen">
+
+    <div class="home-bg">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="grid"></span>
+    </div>
+
+    <div class="home-header">
+        <div class="home-logo">
+            <svg viewBox="12 12 84 84" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,0h108v108h-108z" fill="#0A1328" fill-opacity="1.0"/><path d="M0,54A54,54 0 1,0 108,54A54,54 0 1,0 0,54Z" fill="#1C4FD6" fill-opacity="0.2"/><path d="M12,54A42,42 0 1,0 96,54A42,42 0 1,0 12,54Z" fill="#2F7BFF" fill-opacity="0.17"/><path d="M24,54A30,30 0 1,0 84,54A30,30 0 1,0 24,54Z" fill="#38BDF8" fill-opacity="0.1"/>
+                <path d="M32.08,75.92A31,31 0 1,1 75.92,75.92" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-opacity="0.3" stroke-linecap="round"/><path d="M32.08,75.92A31,31 0 0,1 69.5,27.15" fill="none" stroke="#38BDF8" stroke-width="3.4" stroke-opacity="1.0" stroke-linecap="round"/><path d="M66.1,27.15A3.4,3.4 0 1,0 72.9,27.15A3.4,3.4 0 1,0 66.1,27.15Z" fill="#FFFFFF" fill-opacity="1.0"/><path d="M33,54A21,21 0 1,0 75,54A21,21 0 1,0 33,54Z" fill="none" stroke="#000000" stroke-width="9.5" stroke-opacity="0.28"/><path d="M33,54A21,21 0 1,0 75,54A21,21 0 1,0 33,54Z" fill="none" stroke="#EAF2FB" stroke-width="6.2" stroke-opacity="1.0"/><path d="M47.51,34.03A21,21 0 0,1 60.49,34.03" fill="none" stroke="#FFB020" stroke-width="6.8" stroke-opacity="1.0" stroke-linecap="butt"/><path d="M33,54L47,54" fill="none" stroke="#EAF2FB" stroke-width="5.2" stroke-opacity="1.0" stroke-linecap="round"/><path d="M75,54L61,54" fill="none" stroke="#EAF2FB" stroke-width="5.2" stroke-opacity="1.0" stroke-linecap="round"/><path d="M54,75L54,61" fill="none" stroke="#EAF2FB" stroke-width="5.2" stroke-opacity="1.0" stroke-linecap="round"/><path d="M46,54A8,8 0 1,0 62,54A8,8 0 1,0 46,54Z" fill="#EAF2FB" fill-opacity="1.0"/><path d="M50.4,54A3.6,3.6 0 1,0 57.6,54A3.6,3.6 0 1,0 50.4,54Z" fill="#2F7BFF" fill-opacity="1.0"/>
+            </svg>
+        </div>
+
+        <div class="home-title">
+            <strong>STEERING</strong>
+            <small>CONTROLLER</small>
+        </div>
+
+        <div id="connectionBadge" class="connection-badge">
+            DISCONNECTED
+        </div>
+    </div>
+
+    <div class="home-content">
+
+        <div class="hero">
+
+            <div class="hero-eyebrow">WIRELESS TRUCK CONTROLLER</div>
+
+            <h1>Jadikan HP kamu <span>kemudi truk</span></h1>
+
+            <p>
+                Hubungkan controller ke komputer
+                melalui USB tethering atau WiFi, lalu kendalikan
+                Euro Truck Simulator 2 langsung dari layar sentuh.
+            </p>
+
+            <div class="hero-chips">
+                <span>STIR</span>
+                <span>PEDAL</span>
+                <span>H-PATTERN</span>
+                <span>HUD CUSTOM</span>
+            </div>
+
+        </div>
+
+        <div class="connect-card">
+
+            <div class="card-head">
+
+                <div class="connection-icon">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="13" rx="2"/>
+                        <path d="M8 21h8"/>
+                        <path d="M12 17v4"/>
+                        <path d="M8 10h8"/>
+                        <path d="M10 13h4"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="card-title">PC CONNECTION</div>
+                    <div class="card-sub">USB tethering / WiFi</div>
+                </div>
+
+            </div>
+
+            <button id="connectButton" type="button">
+                <svg viewBox="0 0 24 24">
+                    <path d="m15 20 3-3h2a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2l3 3z"/>
+                    <path d="M6 8v1"/>
+                    <path d="M10 8v1"/>
+                    <path d="M14 8v1"/>
+                    <path d="M18 8v1"/>
+                </svg>
+
+                <span>SAMBUNGKAN PC</span>
+            </button>
+
+            <button id="wifiConnectButton" type="button">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 20h.01"/>
+                    <path d="M2 8.82a15 15 0 0 1 20 0"/>
+                    <path d="M5 12.859a10 10 0 0 1 14 0"/>
+                    <path d="M8.5 16.429a5 5 0 0 1 7 0"/>
+                </svg>
+
+                <span>SAMBUNGKAN PC</span>
+            </button>
+
+            <button id="offlineButton">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2v10"/>
+                    <path d="M7 7a8 8 0 1 0 10 0"/>
+                </svg>
+
+                <span>OPEN HUD</span>
+            </button>
+
+            <div id="connectionStatus">
+                Menunggu koneksi...
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="home-footer">
+
+        <span class="social-label">FOLLOW</span>
+
+        <span class="social-pill ig" data-social="instagram" role="button">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                <circle cx="12" cy="12" r="4.2"/>
+                <circle cx="17.3" cy="6.7" r="0.6"/>
+            </svg>
+            @4fdhall_aj
+        </span>
+
+        <span class="social-pill tiktok" data-social="tiktok" role="button">
+            <svg viewBox="0 0 24 24">
+                <path d="M16.6 3c.3 2.3 1.8 3.9 4.1 4.1v3.1a7.2 7.2 0 0 1-4.1-1.3v6.2a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.2a2.5 2.5 0 1 0 1.6 2.3V3z"/>
+            </svg>
+            @thedh4ll
+        </span>
+
+    </div>
+
+</div>
+
+
+<!-- LAYAR KONTROL -->
+
+<div id="controller">
+
+    <!-- SETIR -->
+
+    <div id="steering-container" class="hud-item">
+        <img
+            id="steeringWheel"
+            src="steering-wheel.png"
+            draggable="false"
+            alt="Steering Wheel">
+    </div>
+
+
+    <!-- TRANSMISI -->
+
+    <div id="transmissionImage" class="hud-item">
+
+        <img
+            id="transmissionBackground"
+            src="transmisi.png"
+            draggable="false"
+            alt="Transmission">
+
+        <div id="gearKnob"></div>
+
+    </div>
+
+
+    <!-- PEDAL -->
+
+    <div id="pedal-container">
+
+        <div id="clutchWrapper" class="pedal-wrapper hud-item">
+            <img
+                id="clutch"
+                src="kopling.png"
+                draggable="false"
+                alt="Clutch">
+        </div>
+
+        <div id="brakeWrapper" class="pedal-wrapper hud-item">
+            <img
+                id="brake"
+                src="rem.png"
+                draggable="false"
+                alt="Brake">
+        </div>
+
+        <div id="gasWrapper" class="pedal-wrapper hud-item">
+            <img
+                id="gas"
+                src="gas.png"
+                draggable="false"
+                alt="Gas">
+        </div>
+
+    </div>
+
+
+    <!-- INDIKATOR PEDAL -->
+
+    <div id="clutchPercent" class="pedal-percent">0%</div>
+
+    <div id="brakePercent" class="pedal-percent">0%</div>
+
+    <div id="gasPercent" class="pedal-percent">0%</div>
+
+
+    <!-- SEIN -->
+
+    <div id="leftSignal" class="signal-button hud-item">
+        <span>◀</span>
+    </div>
+
+    <div id="rightSignal" class="signal-button hud-item">
+        <span>▶</span>
+    </div>
+
+
+    <!-- WIPER -->
+
+    <div id="wiperButton" class="vehicle-button hud-item" title="Wiper">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 19 5.5 7.2A2 2 0 0 1 7.5 5.5h9a2 2 0 0 1 2 1.7L20.5 19z"/>
+            <path d="M12 19 7.4 9"/>
+            <circle cx="12" cy="19" r="1"/>
+            <path d="M15.3 10h.01"/>
+            <path d="M17 14.2h.01"/>
+        </svg>
+        <div class="mode-dots"><i></i><i></i></div>
+    </div>
+
+
+    <!-- LAMPU -->
+
+    <div id="lightButton" class="vehicle-button hud-item" title="Lampu">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 5h-4a7 7 0 0 0 0 14h4z"/>
+            <path d="M7.5 8 3 9.8"/>
+            <path d="M7.5 12 3 13.8"/>
+            <path d="M7.5 16 3 17.8"/>
+        </svg>
+        <div class="mode-dots"><i></i><i></i></div>
+    </div>
+
+
+    <!-- STARTER -->
+
+    <div id="engineStartButton" class="engine-button hud-item">
+        <img
+            src="key.png"
+            alt="Kunci Starter"
+            draggable="false">
+    </div>
+
+
+    <!-- HANDBRAKE -->
+
+    <div id="handbrakeButton" class="handbrake-button hud-item">
+        <img
+            src="handbrake.png"
+            alt="Handbrake"
+            draggable="false">
+    </div>
+
+
+    <!-- LAMPU JAUH (HIGH BEAM) -->
+
+    <div id="highBeamButton" class="icon-button highbeam-button hud-item" title="Lampu Jauh">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 5h-4a7 7 0 0 0 0 14h4z"/>
+            <path d="M7.5 8H2.5"/>
+            <path d="M7.5 12H2.5"/>
+            <path d="M7.5 16H2.5"/>
+        </svg>
+    </div>
+
+
+    <!-- HAZARD -->
+
+    <div id="hazardButton" class="icon-button hazard-button hud-item" title="Hazard">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+            <path d="M12 9v4"/>
+            <path d="M12 17h.01"/>
+        </svg>
+    </div>
+
+</div>
+
+
+<!-- PENGATURAN PUTARAN SETIR -->
+
+<div id="steeringSettingsPanel" hidden>
+
+    <h3>STEERING ROTATION</h3>
+
+    <label for="steeringLeftInput">
+        Putaran kiri (derajat)
+    </label>
+
+    <input
+        id="steeringLeftInput"
+        type="number"
+        min="90"
+        max="1080"
+        step="10"
+        inputmode="numeric">
+
+    <label for="steeringRightInput">
+        Putaran kanan (derajat)
+    </label>
+
+    <input
+        id="steeringRightInput"
+        type="number"
+        min="90"
+        max="1080"
+        step="10"
+        inputmode="numeric">
+
+    <div class="steering-settings-actions">
+
+        <button id="saveSteeringSettings" type="button">
+            SIMPAN
+        </button>
+
+        <button id="closeSteeringSettings" type="button">
+            TUTUP
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- TOOLBAR HUD -->
+
+<div id="hud-toolbar">
+
+    <button
+        id="resetHud"
+        class="hud-button reset-button"
+        title="Reset HUD">
+
+        <svg viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+        </svg>
+
+    </button>
+
+    <button
+        id="finishEdit"
+        class="hud-button save-button"
+        title="Simpan HUD">
+
+        <svg viewBox="0 0 24 24">
+            <path d="M5 3h12l4 4v14H3V3Z"/>
+            <path d="M7 3v6h10V3"/>
+            <path d="M7 21v-8h10v8"/>
+        </svg>
+
+    </button>
+
+    <button
+        id="settingsToggle"
+        class="hud-button settings-button"
+        type="button"
+        title="Pengaturan">
+
+        <svg viewBox="0 0 24 24">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+        </svg>
+
+    </button>
+
+    <div id="settingsMenu">
+
+        <button
+            id="backHomeButton"
+            class="menu-button"
+            type="button"
+            title="Kembali ke Beranda">
+
+            <svg viewBox="0 0 24 24">
+                <path d="M3 11 12 3l9 8"/>
+                <path d="M5 10v10h14V10"/>
+            </svg>
+
+            <span>HOME</span>
+
+        </button>
+
+        <button
+            id="editToggle"
+            class="menu-button"
+            type="button"
+            title="Edit HUD">
+
+            <svg viewBox="0 0 24 24">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+            </svg>
+
+            <span id="editToggleLabel">EDIT HUD</span>
+
+        </button>
+
+        <button
+            id="steeringSettingsButton"
+            class="menu-button"
+            type="button"
+            title="Putaran Setir">
+
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="2"/>
+                <path d="M3 12h7"/>
+                <path d="M14 12h7"/>
+                <path d="M12 14v7"/>
+            </svg>
+
+            <span>STEERING</span>
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<div id="resizeHandle"></div>
+
+
+<!-- SCRIPT UTAMA -->
+
+<script>
+    /* Matikan log konsol agar tidak membebani WebView */
+    console.log = function () {};
+    console.warn = function () {};
+</script>
+<script src="script.js"></script>
+
+
+<!-- DETEKSI MODE OVERLAY -->
+
+<script>
+    /* Tombol FLOAT bawaan Android hanya tampil di luar beranda */
+    (function () {
+        var lastVisible = null;
+
+        function syncFloatButton() {
+            try {
+                if (typeof AndroidBridge === "undefined" ||
+                    typeof AndroidBridge.setFloatVisible !== "function") {
+                    return;
+                }
+
+                var visible =
+                    !document.body.classList.contains("home-screen");
+
+                if (visible === lastVisible) return;
+
+                lastVisible = visible;
+
+                AndroidBridge.setFloatVisible(visible);
+
+            } catch (error) {}
+        }
+
+        new MutationObserver(syncFloatButton).observe(
+            document.body,
+            { attributes: true, attributeFilter: ["class"] }
+        );
+
+        syncFloatButton();
+    })();
+
+    function setOverlayMode(enabled) {
+        if (enabled) {
+            document.body.classList.add("overlay-mode");
+        } else {
+            document.body.classList.remove("overlay-mode");
+        }
+    }
+</script>
+
+</body>
+</html>

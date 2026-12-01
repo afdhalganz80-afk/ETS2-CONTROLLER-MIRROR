@@ -1,0 +1,1375 @@
+/* =====================================================
+   ETS2 STEERING CONTROLLER - TAMPILAN
+   (hanya gaya visual; logika ada di script.js)
+===================================================== */
+
+:root {
+    --bg-0: #060a11;
+    --bg-1: #0b121c;
+    --accent: #38bdf8;
+    --accent-2: #2f7bff;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --text: #eaf2fb;
+    --muted: #8aa0b5;
+    --glass-top: rgba(46, 60, 78, 0.92);
+    --glass-bottom: rgba(16, 22, 31, 0.94);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --font: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: var(--font);
+    touch-action: none;
+}
+
+/* Latar layar kontrol saat dipakai di dalam aplikasi (bukan overlay) */
+body:not(.overlay-mode) {
+    background:
+        radial-gradient(ellipse at 50% 120%, rgba(47, 123, 255, 0.18), transparent 60%),
+        linear-gradient(180deg, #0a111a, #05080d);
+}
+
+button {
+    font-family: var(--font);
+}
+
+
+/* =====================================================
+   BERANDA
+===================================================== */
+
+#homeScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 22px 8px;
+    color: var(--text);
+    font-family: var(--font);
+    background: linear-gradient(135deg, var(--bg-1), var(--bg-0));
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* latar dekoratif */
+
+.home-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.home-bg .orb {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+}
+
+.home-bg .orb-1 {
+    width: 460px;
+    height: 460px;
+    left: -140px;
+    top: -170px;
+    background: radial-gradient(circle, rgba(47, 123, 255, 0.40), transparent 68%);
+    animation: orbFloatA 20s ease-in-out infinite alternate;
+}
+
+.home-bg .orb-2 {
+    width: 420px;
+    height: 420px;
+    right: -120px;
+    bottom: -190px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.30), transparent 68%);
+    animation: orbFloatB 24s ease-in-out infinite alternate;
+}
+
+.home-bg .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(120, 170, 220, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(120, 170, 220, 0.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+}
+
+@keyframes orbFloatA {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(60px, 40px, 0); }
+}
+
+@keyframes orbFloatB {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50px, -35px, 0); }
+}
+
+/* header */
+
+.home-header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-shrink: 0;
+    padding-right: 96px; /* ruang untuk tombol FLOAT bawaan Android */
+}
+
+.home-logo {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 3px 8px rgba(47, 123, 255, 0.40);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+}
+
+.home-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.home-title strong {
+    font-size: 14px;
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.home-title small {
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.connection-badge {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    color: #ff9a9a;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+}
+
+.connection-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 4px currentColor;
+}
+
+.connection-badge.connected {
+    background: rgba(34, 197, 94, 0.12);
+    border-color: rgba(34, 197, 94, 0.6);
+    color: #6ff0a5;
+}
+
+.connection-badge.searching {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.6);
+    color: #ffd477;
+}
+
+.connection-badge.searching::before {
+    animation: dotBlink 0.9s ease-in-out infinite;
+}
+
+@keyframes dotBlink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.25; }
+}
+
+/* isi utama: hero kiri + kartu koneksi kanan */
+
+.home-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    padding: 8px 4px;
+}
+
+.hero {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 420px;
+    text-align: left;
+}
+
+.hero-eyebrow {
+    display: inline-block;
+    padding: 4px 10px;
+    margin-bottom: 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(56, 189, 248, 0.10);
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    font-size: 30px;
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+}
+
+.hero h1 span {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.hero p {
+    max-width: 360px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 15px;
+}
+
+.hero-chips span {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #bcd0e2;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+/* kartu koneksi */
+
+.connect-card {
+    flex: 0 0 292px;
+    width: 292px;
+    max-width: 46%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: linear-gradient(160deg, rgba(40, 56, 78, 0.62), rgba(14, 20, 30, 0.82));
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    text-align: center;
+}
+
+.card-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+.card-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.card-sub {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.5px;
+}
+
+.connection-icon {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: rgba(47, 123, 255, 0.16);
+    border: 1px solid rgba(80, 160, 240, 0.4);
+    flex-shrink: 0;
+}
+
+.connection-icon::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 13px;
+    border: 1px solid rgba(56, 189, 248, 0.6);
+    animation: iconPulse 2.4s ease-out infinite;
+}
+
+@keyframes iconPulse {
+    0%   { transform: scale(1);    opacity: 0.7; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+
+.connection-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#connectButton,
+#wifiConnectButton,
+#offlineButton {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 13px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    flex-shrink: 0;
+}
+
+#connectButton,
+#wifiConnectButton {
+    border: none;
+    color: #fff;
+    background: linear-gradient(135deg, #3b8cff, #1a5fd6);
+    box-shadow:
+        0 4px 10px rgba(30, 110, 230, 0.40),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+#connectButton:active,
+#wifiConnectButton:active {
+    transform: scale(0.975);
+}
+
+#connectButton:disabled,
+#wifiConnectButton:disabled {
+    animation: btnPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes btnPulse {
+    0%, 100% { opacity: 0.95; }
+    50%      { opacity: 0.55; }
+}
+
+#connectButton svg,
+#wifiConnectButton svg,
+#offlineButton svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#wifiConnectButton {
+    margin-top: 9px;
+}
+
+#offlineButton {
+    margin-top: 9px;
+    border: 1px solid rgba(120, 180, 255, 0.35);
+    background: rgba(255, 255, 255, 0.04);
+    color: #a9d2ff;
+}
+
+#offlineButton:active {
+    background: rgba(56, 140, 255, 0.28);
+    transform: scale(0.975);
+}
+
+#connectionStatus {
+    margin-top: 12px;
+    min-height: 15px;
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.35;
+}
+
+.home-footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: #4b6073;
+    font-size: 8px;
+    letter-spacing: 3px;
+    padding-bottom: 2px;
+    flex-shrink: 0;
+}
+
+/* sembunyikan kontrol saat berada di beranda */
+
+body.home-screen #controller,
+body.home-screen #hud-toolbar,
+body.home-screen #resizeHandle,
+body.home-screen #steeringSettingsButton,
+body.home-screen #steeringSettingsPanel {
+    display: none;
+}
+
+body:not(.home-screen) #homeScreen {
+    display: none;
+}
+
+/* layar pendek (landscape HP) */
+
+@media (max-height: 420px) {
+
+    #homeScreen {
+        padding: 9px 18px 5px;
+    }
+
+    .home-logo {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .home-content {
+        gap: 26px;
+    }
+
+    .hero h1 {
+        font-size: 25px;
+        margin-bottom: 7px;
+    }
+
+    .hero p {
+        font-size: 11.5px;
+        line-height: 1.4;
+    }
+
+    .hero-chips {
+        margin-top: 11px;
+    }
+
+    .connect-card {
+        padding: 13px;
+        border-radius: 17px;
+    }
+
+    .card-head {
+        margin-bottom: 10px;
+    }
+
+    #connectButton,
+    #wifiConnectButton,
+    #offlineButton {
+        min-height: 41px;
+    }
+
+    #wifiConnectButton {
+        margin-top: 7px;
+    }
+
+    #offlineButton {
+        margin-top: 7px;
+    }
+
+    #connectionStatus {
+        margin-top: 9px;
+    }
+
+    .home-footer {
+        display: none;
+    }
+}
+
+/* layar sempit / portrait */
+
+@media (max-width: 600px) {
+
+    .home-content {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .hero {
+        max-width: 100%;
+        text-align: center;
+    }
+
+    .hero-chips {
+        justify-content: center;
+    }
+
+    .connect-card {
+        flex-basis: auto;
+        max-width: 100%;
+        width: 100%;
+    }
+}
+
+
+/* =====================================================
+   LAYAR KONTROL
+===================================================== */
+
+#controller {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ---------- Gaya kaca bersama untuk tombol HUD ---------- */
+
+.signal-button,
+.vehicle-button,
+.engine-button,
+.handbrake-button,
+.icon-button {
+    background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+    border: 1px solid var(--glass-border);
+    color: var(--text);
+    box-shadow:
+        0 3px 7px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    pointer-events: auto;
+    touch-action: none;
+    z-index: 30;
+}
+
+/* ---------- SETIR ---------- */
+
+#steering-container {
+    position: fixed;
+    left: 24px;
+    bottom: 20px;
+    width: 130px;
+    height: 130px;
+    pointer-events: auto;
+    touch-action: none;
+    z-index: 10;
+}
+
+#steering-container::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(10, 16, 24, 0.55) 55%, rgba(10, 16, 24, 0.18) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+}
+
+#steeringWheel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    transform: rotate(0deg);
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* ---------- TRANSMISI ---------- */
+
+#transmissionImage {
+    position: fixed;
+    right: 20px;
+    bottom: 170px;
+    width: 120px;
+    height: 80px;
+    pointer-events: auto;
+    touch-action: none;
+    z-index: 5;
+    border-radius: 11px;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    background: #1a222d;
+    box-shadow:
+        0 4px 9px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+/* Margin kiri-kanan gambar dipangkas ±3.85% (lebar kotak 130px -> 120px).
+   Jika ingin dipangkas lebih banyak/sedikit, ubah juga TRANSMISSION_CROP_X
+   di script.js. */
+#transmissionBackground {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: -4.17%;
+    width: 108.34%;
+    height: 100%;
+    object-fit: fill;
+    clip-path: inset(0 3.85% 0 3.85% round 9px);
+    pointer-events: none;
+}
+
+/* titik tuas */
+
+#gearKnob {
+    position: absolute;
+    left: 63.87%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff7070, #e11919 70%);
+    border: 2px solid #fff;
+    box-shadow:
+        0 0 5px rgba(255, 40, 40, 0.85),
+        0 2px 4px rgba(0, 0, 0, 0.75);
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    touch-action: none;
+    pointer-events: auto;
+    transition:
+        left 0.18s ease-out,
+        top 0.18s ease-out;
+}
+
+/* ---------- PEDAL ---------- */
+
+#pedal-container {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    height: 140px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.pedal-wrapper {
+    position: relative;
+    width: 55px;
+    height: 140px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: auto;
+    touch-action: none;
+    z-index: 10;
+}
+
+/* jalur sentuh pedal */
+
+.pedal-wrapper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, rgba(20, 28, 40, 0.55), rgba(8, 12, 18, 0.80));
+    pointer-events: none;
+}
+
+#clutchWrapper::before { border-bottom: 3px solid rgba(56, 140, 255, 0.85); }
+#brakeWrapper::before  { border-bottom: 3px solid rgba(239, 68, 68, 0.85); }
+#gasWrapper::before    { border-bottom: 3px solid rgba(34, 197, 94, 0.85); }
+
+#clutchWrapper.active::before {
+    border-color: rgba(56, 140, 255, 0.9);
+    box-shadow: 0 0 6px rgba(56, 140, 255, 0.6);
+}
+
+#brakeWrapper.active::before {
+    border-color: rgba(239, 68, 68, 0.9);
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+}
+
+#gasWrapper.active::before {
+    border-color: rgba(34, 197, 94, 0.9);
+    box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+}
+
+.pedal-wrapper img {
+    position: absolute;
+    bottom: 3px;
+    left: 0;
+    width: 55px;
+    height: 85px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.pedal-wrapper.active img {
+    opacity: 0.7;
+    transform: scale(0.94);
+}
+
+/* indikator persen */
+
+.pedal-percent {
+    position: fixed;
+    width: 45px;
+    padding: 2px 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 20;
+}
+
+#clutchPercent { color: #8ec0ff; border-color: rgba(56, 140, 255, 0.55); }
+#brakePercent  { color: #ff9b9b; border-color: rgba(239, 68, 68, 0.55); }
+#gasPercent    { color: #7df0a6; border-color: rgba(34, 197, 94, 0.55); }
+
+/* ---------- SEIN ---------- */
+
+.signal-button {
+    position: fixed;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+#leftSignal {
+    left: 45%;
+    bottom: 20px;
+}
+
+#rightSignal {
+    left: calc(45% + 58px);
+    bottom: 20px;
+}
+
+.signal-button.active {
+    background: linear-gradient(180deg, #ffb52e, #d98200);
+    border-color: #fff0b0;
+    color: #fff;
+    box-shadow:
+        0 0 8px rgba(255, 170, 0, 0.75),
+        0 3px 7px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- WIPER DAN LAMPU ---------- */
+
+.vehicle-button {
+    position: fixed;
+    width: 65px;
+    height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.vehicle-button small {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+}
+
+#wiperButton {
+    left: 45%;
+    top: 20px;
+}
+
+#lightButton {
+    left: calc(45% + 75px);
+    top: 20px;
+}
+
+.vehicle-button.mode-1 {
+    background: linear-gradient(180deg, #d99a1f, #a96d08);
+    border-color: #ffd36a;
+    box-shadow:
+        0 0 7px rgba(245, 158, 11, 0.6),
+        0 3px 7px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.vehicle-button.mode-1 small {
+    color: #fff;
+}
+
+.vehicle-button.mode-2 {
+    background: linear-gradient(180deg, #25a860, #146a3a);
+    border-color: #75ffad;
+    box-shadow:
+        0 0 7px rgba(34, 197, 94, 0.6),
+        0 3px 7px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.vehicle-button.mode-2 small {
+    color: #fff;
+}
+
+/* ikon wiper / lampu (menggantikan teks) */
+
+.vehicle-button svg {
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* indikator mode: 0 titik = OFF, 1 titik = mode 1, 2 titik = mode 2 */
+
+.mode-dots {
+    display: flex;
+    gap: 5px;
+    pointer-events: none;
+}
+
+.mode-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.vehicle-button.mode-1 .mode-dots i:nth-child(1),
+.vehicle-button.mode-2 .mode-dots i {
+    background: #fff;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- STARTER ---------- */
+
+.engine-button {
+    position: fixed;
+    left: 45%;
+    top: 20px;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border-width: 2px;
+}
+
+.engine-button img {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    filter: brightness(0) invert(1) opacity(0.92);
+}
+
+.engine-button.pressed {
+    background: linear-gradient(180deg, #25a860, #146a3a);
+    border-color: #75ffad;
+    box-shadow:
+        0 0 8px rgba(50, 255, 120, 0.85);
+}
+
+/* ---------- HANDBRAKE ---------- */
+
+.handbrake-button {
+    position: fixed;
+    left: 45%;
+    top: 100px;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border-width: 2px;
+}
+
+.handbrake-button img {
+    width: 74%;
+    height: 74%;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    filter: brightness(0) invert(1) opacity(0.92);
+}
+
+.handbrake-button.pressed {
+    background: linear-gradient(180deg, #d63a3a, #8f1616);
+    border-color: #ff8585;
+    box-shadow:
+        0 0 8px rgba(255, 60, 60, 0.85);
+}
+
+/* ---------- HAZARD & LAMPU JAUH (gaya seperti handbrake) ---------- */
+
+.icon-button {
+    position: fixed;
+    top: 20px;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border-width: 2px;
+}
+
+.icon-button svg {
+    width: 62%;
+    height: 62%;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.92;
+    pointer-events: none;
+}
+
+#highBeamButton {
+    left: calc(45% + 150px);
+}
+
+#hazardButton {
+    left: calc(45% + 212px);
+}
+
+.hazard-button.pressed {
+    background: linear-gradient(180deg, #ffb52e, #d98200);
+    border-color: #fff0b0;
+    box-shadow:
+        0 0 8px rgba(255, 170, 0, 0.85);
+}
+
+.highbeam-button.pressed {
+    background: linear-gradient(180deg, #2f86e6, #1a5fb4);
+    border-color: #9cd0ff;
+    box-shadow:
+        0 0 8px rgba(60, 150, 255, 0.85);
+}
+
+/* ---------- TOOLBAR ---------- */
+
+#hud-toolbar {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+}
+
+/* di dalam aplikasi, sisakan ruang untuk tombol FLOAT bawaan */
+body:not(.overlay-mode) #hud-toolbar {
+    right: 100px;
+}
+
+.hud-button {
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    outline: none;
+    box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.hud-button:active {
+    filter: brightness(1.2);
+}
+
+.hud-button svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.edit-button  { background: linear-gradient(180deg, #2f86e6, #1a5fb4); }
+.reset-button { background: linear-gradient(180deg, #e0a028, #b3760d); }
+.save-button  { background: linear-gradient(180deg, #25a860, #146a3a); }
+
+#resetHud,
+#finishEdit {
+    display: none;
+}
+
+body.editing #resetHud,
+body.editing #finishEdit {
+    display: flex;
+}
+
+/* ---------- MODE EDIT HUD ---------- */
+
+.hud-item {
+    touch-action: none;
+}
+
+body.editing .hud-item {
+    outline: 2px dashed rgba(255, 255, 255, 0.75);
+    outline-offset: 3px;
+}
+
+body.editing .hud-item.selected {
+    outline: 2px solid #ffcc00;
+    outline-offset: 3px;
+}
+
+body.editing .pedal-percent {
+    pointer-events: auto;
+    outline: 1px dashed rgba(255, 255, 255, 0.8);
+    outline-offset: 3px;
+}
+
+body.editing .signal-button {
+    outline: 2px dashed rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- RESIZE HANDLE ---------- */
+
+#resizeHandle {
+    display: none;
+    position: fixed;
+    z-index: 10001;
+    width: 25px;
+    height: 25px;
+    border: 3px solid white;
+    border-radius: 50%;
+    background: #2196f3;
+    box-shadow: 0 1px 7px #000;
+    touch-action: none;
+}
+
+body.editing #resizeHandle.visible {
+    display: block;
+}
+
+/* ---------- PENGATURAN PUTARAN SETIR ---------- */
+
+/* ---------- MENU PENGATURAN (1 TOMBOL) ---------- */
+
+.settings-button {
+    background: linear-gradient(180deg, #46607a, #2c3f52);
+}
+
+.settings-button.active {
+    background: linear-gradient(180deg, #2f86e6, #1a5fb4);
+}
+
+#settingsMenu {
+    display: none;
+    position: absolute;
+    top: 48px;
+    right: 0;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    min-width: 150px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(12, 20, 32, 0.94);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+    pointer-events: auto;
+}
+
+#settingsMenu.open {
+    display: flex;
+}
+
+body.overlay-mode #settingsMenu {
+    right: auto;
+    left: 0;
+}
+
+/* tombol HOME tidak dipakai di mode floating */
+body.overlay-mode #backHomeButton {
+    display: none;
+}
+
+.menu-button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #2f86e6, #1a5fb4);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: left;
+    outline: none;
+    touch-action: manipulation;
+}
+
+#backHomeButton {
+    background: linear-gradient(180deg, #46607a, #2c3f52);
+}
+
+body.editing #editToggle {
+    background: linear-gradient(180deg, #d6942a, #a8660d);
+}
+
+.menu-button svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.menu-button:active {
+    filter: brightness(1.2);
+}
+
+/* pop-up di tengah layar */
+
+#steeringSettingsPanel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10002;
+    width: min(290px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(26, 38, 54, 0.98), rgba(10, 15, 22, 0.99));
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-family: var(--font);
+    pointer-events: auto;
+    touch-action: pan-y;
+}
+
+#steeringSettingsPanel[hidden] {
+    display: none !important;
+}
+
+#steeringSettingsPanel h3 {
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+#steeringSettingsPanel label {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    color: #a9bccd;
+    font-size: 11px;
+}
+
+#steeringSettingsPanel input {
+    width: 100%;
+    height: 40px;
+    padding: 7px 10px;
+    border: 1px solid #3f5468;
+    border-radius: 10px;
+    background: #16222f;
+    color: #fff;
+    font-size: 15px;
+    user-select: text;
+    -webkit-user-select: text;
+    touch-action: manipulation;
+}
+
+#steeringSettingsPanel input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+.steering-settings-actions {
+    display: flex;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.steering-settings-actions button {
+    flex: 1;
+    height: 38px;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    touch-action: manipulation;
+}
+
+#saveSteeringSettings {
+    background: linear-gradient(180deg, #25a860, #146a3a);
+}
+
+#closeSteeringSettings {
+    background: linear-gradient(180deg, #5b7186, #3d4f60);
+} 
+
+/* =====================================================
+   REVISI: logo, sosial media, header beranda
+===================================================== */
+
+/* tombol FLOAT tidak tampil di beranda, jadi header tidak perlu ruang kosong */
+.home-header {
+    padding-right: 0;
+}
+
+/* logo aplikasi di header beranda */
+.home-logo {
+    padding: 0;
+    overflow: hidden;
+    background: none;
+    box-shadow: 0 3px 8px rgba(47, 123, 255, 0.40);
+}
+
+.home-logo svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* baris sosial media (selalu tampil) */
+.home-footer {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 0 2px;
+    letter-spacing: 0;
+}
+
+.social-label {
+    color: #4b6073;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+
+.social-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #c7d7e6;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.social-pill svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.social-pill.ig svg {
+    color: #ff8ac0;
+}
+
+.social-pill.tiktok svg {
+    color: #5eead4;
+    fill: currentColor;
+    stroke: none;
+}
+
+.social-pill[data-social] {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.social-pill[data-social]:active {
+    background: rgba(255, 255, 255, 0.14);
+    transform: scale(0.96);
+}
